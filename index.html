@@ -26,9 +26,10 @@ a{display:inline-block;margin-top:12px;background:#f2f4f4;color:#2e3133;padding:
  <a href="https://albrechtbuehler.github.io/meal-planner/">Zum Meal Planner</a>
 </main>
 <script>
-// Alten Service Worker und seinen Speicher aufräumen, damit die alte App nicht weiterläuft
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
-if('caches' in window)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
+// Nur den alten Küchenplan aufräumen. Alle Apps unter albrechtbuehler.github.io teilen sich
+// Speicher und Service-Worker-Verwaltung: darum gezielt nur /kuechenplan/ und die kp-Speicher.
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.startsWith('/kuechenplan/'))r.unregister()})).catch(()=>{});
+if('caches' in window)caches.keys().then(ks=>ks.forEach(k=>{if(k.startsWith('kp-'))caches.delete(k)})).catch(()=>{});
 </script>
 </body>
 </html>
